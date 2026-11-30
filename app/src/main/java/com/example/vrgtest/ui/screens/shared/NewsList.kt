@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.History
@@ -23,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -50,9 +53,18 @@ import kotlinx.datetime.toLocalDateTime
 fun NewsList(
     newsList: List<NewsItem>,
     onItemClick: (NewsItem) -> Unit,
-    modifier: Modifier = Modifier) {
+    modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState()
+) {
+    LaunchedEffect(newsList) {
+        if (newsList.isNotEmpty()) {
+            listState.scrollToItem(0)
+        }
+    }
+
     LazyColumn(
-        modifier
+        state = listState,
+        modifier = modifier
             .padding(horizontal = 8.dp)
     ){
         items(newsList){ newsItem ->
@@ -110,37 +122,43 @@ fun NewsCard(
                 Column(horizontalAlignment = Alignment.Start,
                     modifier = Modifier.weight(1f)) {
                     Text(
-                        text = newsItem.source.name,
+                        text = newsItem.source?.name ?: "Unknown Source",
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier
                     )
-                    Text(
-                        text = "by " + newsItem.author,
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier
-                    )
+                    if (newsItem.author != null) {
+                        Text(
+                            text = "by " + newsItem.author,
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier
+                        )
+                    }
                 }
                 Spacer(Modifier.width(8.dp))
-                Row {
-                    Icon(
-                        imageVector = Icons.Filled.History,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = "${newsItem.publishedAt.date} ${newsItem.publishedAt.time}",
-                        style = MaterialTheme.typography.labelSmall
-                    )
+                if (newsItem.localPublishedAt != null) {
+                    Row {
+                        Icon(
+                            imageVector = Icons.Filled.History,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = "${newsItem.localPublishedAt.date} ${newsItem.localPublishedAt.time}",
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
                 }
             }
         }
-        Text(
-            text = newsItem.title,
-            textAlign = TextAlign.Justify,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(8.dp)
-        )
+        if (newsItem.title != null) {
+            Text(
+                text = newsItem.title,
+                textAlign = TextAlign.Justify,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(8.dp)
+            )
+        }
     }
 }
 
@@ -158,7 +176,7 @@ fun NewsListPreview() {
             description = "Pope Francis suffered a spiritual crisis during his papacy in which he saw visions of the devil and hell while struggling with how to exercise power, newly published diaries of the late pontiff reveal.",
             url = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
             urlToImage =  "https://media.cnn.com/api/v1/images/stellar/prod/230607175730-07-pope-francis-lead-2013.jpg?c=16x9&q=w_800,c_fill",
-            publishedAt = Instant.parse("2026-11-24T06:02:04Z").toLocalDateTime(TimeZone.currentSystemDefault()),
+            publishedAt = Instant.parse("2026-11-24T06:02:04Z"),
             content = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
         )
         NewsList(

@@ -10,33 +10,33 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.vrgtest.NewsTopAppBar
+import com.example.vrgtest.ui.NewsTopAppBar
 import com.example.vrgtest.R
 import com.example.vrgtest.data.models.NewsItem
-import com.example.vrgtest.data.models.NewsSource
 import com.example.vrgtest.ui.navigation.NavigationDestination
 import com.example.vrgtest.ui.screens.shared.NewsList
 import com.example.vrgtest.ui.theme.VrgTestTheme
-import kotlinx.datetime.Instant
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 
 object HomeDestination : NavigationDestination {
     override val route = "home"
@@ -45,8 +45,12 @@ object HomeDestination : NavigationDestination {
 
 @Composable
 fun HomeScreen(
+    uiState: NewsUiState,
+    onNewsClick: (NewsItem) -> Unit,
+    onQueryChange: (String) -> Unit,
+    onSearch: () -> Unit,
+    onResetQuery: () -> Unit,
     modifier: Modifier = Modifier,
-    onNewsClick: (NewsItem) -> Unit = {},
     bottomBar: @Composable () -> Unit = {}
 ) {
     Scaffold(
@@ -59,23 +63,16 @@ fun HomeScreen(
         },
         bottomBar = bottomBar
     ) { innerPadding ->
-        val newsItem = NewsItem(
-            source = NewsSource(
-                id = "cnn",
-                name = "CNN"
-            ),
-            author = "Christopher Lamb",
-            title = "Pope Francis battled visions of the devil during a two-year spiritual crisis, diaries reveal - CNN",
-            description = "Pope Francis suffered a spiritual crisis during his papacy in which he saw visions of the devil and hell while struggling with how to exercise power, newly published diaries of the late pontiff reveal.",
-            url = "https://www.aljazeera.com/news/2026/11/28/israeli-strike-on-doctors-without-borders-clinic-in-gaza-kills-two-staff",
-            urlToImage = "https://www.aljazeera.com/wp-content/uploads/2026/11/ap_6b04fd12611e1-1795489042.jpg?resize=1920%2C1440",
-            publishedAt = Instant.parse("2026-11-24T06:02:04Z").toLocalDateTime(TimeZone.currentSystemDefault()),
-            content = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ex commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
-        )
+
         Column(Modifier.padding(innerPadding)) {
-            SearchBar()
+            SearchBar(
+                searchQuery = uiState.searchQuery,
+                onQueryChange = onQueryChange,
+                onSearch = onSearch,
+                onResetQuery = onResetQuery
+            )
             NewsList(
-                newsList = listOf(newsItem, newsItem, newsItem, newsItem),
+                newsList = uiState.newsList,
                 onItemClick = onNewsClick
             )
         }
@@ -83,9 +80,17 @@ fun HomeScreen(
 }
 
 @Composable
-fun SearchBar(modifier: Modifier = Modifier) {
+fun SearchBar(
+    searchQuery: String,
+    onQueryChange: (String) -> Unit,
+    onSearch: () -> Unit,
+    onResetQuery: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Box(
-        modifier.padding(horizontal = 8.dp).padding(bottom = 8.dp)
+        modifier
+            .padding(horizontal = 8.dp)
+            .padding(bottom = 8.dp)
     ){
         Row(
             modifier = Modifier
@@ -106,12 +111,17 @@ fun SearchBar(modifier: Modifier = Modifier) {
                 contentDescription = null,
                 modifier = Modifier.size(28.dp))
             OutlinedTextField(
-                value = "uiState.query",
-                onValueChange = {"viewModel.updateQuery(it)"},
+                value = searchQuery,
+                onValueChange = onQueryChange,
                 singleLine = true,
+                placeholder = { Text("Search news...") },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(
+                    onSearch = { onSearch() }
+                ),
                 trailingIcon = {
-                    if ("uiState.query".isNotEmpty()) {
-                        IconButton(onClick = {"viewModel.resetQuery"}) {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(onClick = onResetQuery) {
                             Icon(
                                 imageVector = Icons.Default.Clear,
                                 contentDescription = "Clear search"
@@ -137,6 +147,12 @@ fun SearchBar(modifier: Modifier = Modifier) {
 @Composable
 fun HomeScreenPreview(){
     VrgTestTheme() {
-       HomeScreen()
+       HomeScreen(
+           NewsUiState(),
+           onNewsClick = {},
+           onSearch = {},
+           onResetQuery = {},
+           onQueryChange = {}
+       )
     }
 }

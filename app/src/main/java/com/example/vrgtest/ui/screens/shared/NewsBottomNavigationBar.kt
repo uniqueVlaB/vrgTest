@@ -43,7 +43,7 @@ fun NewsBottomNavigationBar(
             navigationDestination = CategoryDestination
         )
     )
-    NavigationBar(modifier = modifier.height(80.dp)) {
+    NavigationBar(modifier) {
         for ((icon, title, navigationDestination) in navigationItemContentList) {
             NavigationBarItem(
                 selected = currentRoute == navigationDestination.route,
