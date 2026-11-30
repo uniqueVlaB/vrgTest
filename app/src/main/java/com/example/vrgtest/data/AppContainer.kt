@@ -1,5 +1,9 @@
 package com.example.vrgtest.data
 
+import android.content.Context
+import com.example.vrgtest.data.db.OfflinePaginationValuesRepository
+import com.example.vrgtest.data.db.PaginationValuesRepository
+import com.example.vrgtest.data.db.VrgTestDb
 import com.example.vrgtest.data.network.NewsApiService
 import com.example.vrgtest.data.repositories.NetworkNewsRepository
 import com.example.vrgtest.data.repositories.NewsRepository
@@ -12,8 +16,10 @@ import kotlin.jvm.java
 
 interface AppContainer {
     val newsRepository: NewsRepository
+    val paginationValuesRepository: PaginationValuesRepository
+}
 
-class DefaultAppContainer : AppContainer {
+class DefaultAppContainer(private val context: Context) : AppContainer {
     private val baseUrl = "https://newsapi.org/v2/"
 
     private val json = Json {
@@ -33,5 +39,8 @@ class DefaultAppContainer : AppContainer {
     override val newsRepository: NewsRepository by lazy {
         NetworkNewsRepository(retrofitService)
     }
-}
+
+    override val paginationValuesRepository: PaginationValuesRepository by lazy {
+        OfflinePaginationValuesRepository(VrgTestDb.getDatabase(context).paginationValuesDao())
+    }
 }
