@@ -54,7 +54,8 @@ fun NewsList(
     newsList: List<NewsItem>,
     onItemClick: (NewsItem) -> Unit,
     modifier: Modifier = Modifier,
-    listState: LazyListState = rememberLazyListState()
+    listState: LazyListState = rememberLazyListState(),
+    lastElement: @Composable () -> Unit = {}
 ) {
     LaunchedEffect(newsList) {
         if (newsList.isNotEmpty()) {
@@ -73,6 +74,7 @@ fun NewsList(
                 onClick = {onItemClick(newsItem)},
                 Modifier.padding(top = 8.dp))
         }
+        item{lastElement()}
     }
 }
 
@@ -80,7 +82,8 @@ fun NewsList(
 fun NewsCard(
     newsItem: NewsItem,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier) {
+    modifier: Modifier = Modifier
+) {
     Card(
         onClick = onClick,
         modifier

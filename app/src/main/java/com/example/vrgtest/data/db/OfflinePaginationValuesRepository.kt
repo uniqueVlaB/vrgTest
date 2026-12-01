@@ -4,13 +4,16 @@ import com.example.vrgtest.data.models.PaginationValues
 import kotlinx.coroutines.flow.Flow
 
 class OfflinePaginationValuesRepository(private val paginationValuesDao: PaginationValuesDao) : PaginationValuesRepository {
-    override fun getAllPaginationValuesStream(): Flow<List<PaginationValues>> = paginationValuesDao.getAllPaginationValues()
 
-    override fun getPaginationValuesStream(screenId: String): Flow<PaginationValues?> = paginationValuesDao.getPaginationValues(screenId)
+    override suspend fun get(): List<PaginationValues> = paginationValuesDao.get()
 
-    override suspend fun insertPaginationValues(paginationValues: PaginationValues) = paginationValuesDao.insert(paginationValues)
+    override suspend fun getById(screenId: String): PaginationValues? = paginationValuesDao.getById(screenId)
 
-    override suspend fun deletePaginationValues(paginationValues: PaginationValues) = paginationValuesDao.delete(paginationValues)
+    override fun getByIdStream(screenId: String): Flow<PaginationValues?> = paginationValuesDao.getByIdStream(screenId)
 
-    override suspend fun updatePaginationValues(paginationValues: PaginationValues) = paginationValuesDao.update(paginationValues)
+    override suspend fun insert(paginationValues: PaginationValues) = paginationValuesDao.insert(paginationValues)
+
+    override suspend fun delete(paginationValues: PaginationValues) = paginationValuesDao.delete(paginationValues)
+
+    override suspend fun update(paginationValues: PaginationValues) = paginationValuesDao.update(paginationValues)
 }

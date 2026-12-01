@@ -1,9 +1,9 @@
 package com.example.vrgtest.data.db
 
 import android.content.Context
-import androidx.room3.Database
-import androidx.room3.Room
-import androidx.room3.RoomDatabase
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
 import com.example.vrgtest.data.models.PaginationValues
 import kotlin.jvm.java
 
@@ -16,7 +16,7 @@ abstract class VrgTestDb : RoomDatabase() {
         @Volatile
         private var Instance: VrgTestDb? = null
 
-        fun getDatabase(context: Context):VrgTestDb {
+        fun getDatabase(context: Context): VrgTestDb {
             // if the Instance is not null, return it, otherwise create a new database instance.
             return Instance ?: synchronized(this) {
                 Room.inMemoryDatabaseBuilder(context, VrgTestDb::class.java)

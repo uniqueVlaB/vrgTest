@@ -6,20 +6,45 @@ import com.example.vrgtest.BuildConfig
 import com.example.vrgtest.data.models.CategoryType
 
 interface NewsRepository {
-    suspend fun getNews(): GetNewsResponse
-    suspend fun searchNews(query: String): GetNewsResponse
-    suspend fun getNewsByCategory(category: CategoryType): GetNewsResponse
+    suspend fun getNews(page: Int = 1, pageSize: Int = 100): GetNewsResponse
+    suspend fun searchNews(query: String, page: Int = 1, pageSize: Int = 100): GetNewsResponse
+    suspend fun getNewsByCategory(category: CategoryType, page: Int = 1, pageSize: Int = 100): GetNewsResponse
 }
 
 class NetworkNewsRepository(
     private val newsApiService: NewsApiService
 ) : NewsRepository {
-    override suspend fun getNews(): GetNewsResponse =
-        newsApiService.getNews(apiKey = BuildConfig.NEWS_API_KEY)
+    override suspend fun getNews(
+        page: Int,
+        pageSize: Int
+    ): GetNewsResponse =
+        newsApiService.getNews(
+            apiKey = BuildConfig.NEWS_API_KEY,
+            page = page,
+            pageSize = pageSize
+        )
 
-    override suspend fun searchNews(query: String): GetNewsResponse =
-        newsApiService.searchNews(apiKey = BuildConfig.NEWS_API_KEY, query = query)
+    override suspend fun searchNews(
+        query: String,
+        page: Int,
+        pageSize: Int
+    ): GetNewsResponse =
+        newsApiService.searchNews(
+            apiKey = BuildConfig.NEWS_API_KEY,
+            query = query,
+            page = page,
+            pageSize = pageSize
+        )
 
-    override suspend fun getNewsByCategory(category: CategoryType): GetNewsResponse =
-        newsApiService.getNewsByCategory(apiKey = BuildConfig.NEWS_API_KEY, category = category.name.lowercase())
+    override suspend fun getNewsByCategory(
+        category: CategoryType,
+        page: Int,
+        pageSize: Int
+    ): GetNewsResponse =
+        newsApiService.getNewsByCategory(
+            apiKey = BuildConfig.NEWS_API_KEY,
+            category = category.name.lowercase(),
+            page = page,
+            pageSize = pageSize
+        )
 }

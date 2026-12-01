@@ -1,21 +1,24 @@
 package com.example.vrgtest.data.db
 
-import androidx.room3.Dao
-import androidx.room3.Delete
-import androidx.room3.Insert
-import androidx.room3.OnConflictStrategy
-import androidx.room3.Query
-import androidx.room3.Update
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
 import com.example.vrgtest.data.models.PaginationValues
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PaginationValuesDao {
     @Query("SELECT * from paginationValues ORDER BY screenId ASC")
-    fun getAllPaginationValues(): Flow<List<PaginationValues>>
+    suspend fun get(): List<PaginationValues>
 
     @Query("SELECT * from paginationValues WHERE screenId = :screenId")
-    fun getPaginationValues(screenId: String): Flow<PaginationValues>
+    suspend fun getById(screenId: String): PaginationValues?
+
+    @Query("SELECT * from paginationValues WHERE screenId = :screenId")
+    fun getByIdStream(screenId: String): Flow<PaginationValues?>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(paginationValues: PaginationValues)

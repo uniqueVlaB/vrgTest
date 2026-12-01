@@ -4,13 +4,14 @@ import com.example.vrgtest.data.models.PaginationValues
 import kotlinx.coroutines.flow.Flow
 
 interface PaginationValuesRepository {
-    fun getAllPaginationValuesStream(): Flow<List<PaginationValues>>
+    suspend fun get(): List<PaginationValues>
 
-    fun getPaginationValuesStream(screenId: String): Flow<PaginationValues?>
+    suspend fun getById(screenId: String): PaginationValues?
+    fun getByIdStream(screenId: String): Flow<PaginationValues?>
 
-    suspend fun insertPaginationValues(paginationValues: PaginationValues)
+    suspend fun insert(paginationValues: PaginationValues)
 
-    suspend fun deletePaginationValues(paginationValues: PaginationValues)
+    suspend fun delete(paginationValues: PaginationValues)
 
-    suspend fun updatePaginationValues(paginationValues: PaginationValues)
+    suspend fun update(paginationValues: PaginationValues)
 }

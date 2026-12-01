@@ -34,8 +34,10 @@ import androidx.compose.ui.unit.dp
 import com.example.vrgtest.ui.NewsTopAppBar
 import com.example.vrgtest.R
 import com.example.vrgtest.data.models.NewsItem
+import com.example.vrgtest.data.models.PaginationValues
 import com.example.vrgtest.ui.navigation.NavigationDestination
 import com.example.vrgtest.ui.screens.shared.NewsList
+import com.example.vrgtest.ui.screens.shared.PaginationBar
 import com.example.vrgtest.ui.theme.VrgTestTheme
 
 object HomeDestination : NavigationDestination {
@@ -45,11 +47,13 @@ object HomeDestination : NavigationDestination {
 
 @Composable
 fun HomeScreen(
-    uiState: NewsUiState,
+    uiState: MainUiState,
+    paginationValues: PaginationValues,
     onNewsClick: (NewsItem) -> Unit,
     onQueryChange: (String) -> Unit,
     onSearch: () -> Unit,
     onResetQuery: () -> Unit,
+    onPageChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
     bottomBar: @Composable () -> Unit = {}
 ) {
@@ -73,7 +77,13 @@ fun HomeScreen(
             )
             NewsList(
                 newsList = uiState.newsList,
-                onItemClick = onNewsClick
+                onItemClick = onNewsClick,
+                lastElement = {
+                    PaginationBar(
+                        paginationValues = paginationValues,
+                        onPageSelected = onPageChange
+                    )
+                }
             )
         }
     }
@@ -148,11 +158,13 @@ fun SearchBar(
 fun HomeScreenPreview(){
     VrgTestTheme() {
        HomeScreen(
-           NewsUiState(),
+           MainUiState(),
            onNewsClick = {},
            onSearch = {},
            onResetQuery = {},
-           onQueryChange = {}
+           onQueryChange = {},
+           paginationValues = PaginationValues(totalItems = 40, itemsPerPage = 5, currentPage = 4),
+           onPageChange = {}
        )
     }
 }

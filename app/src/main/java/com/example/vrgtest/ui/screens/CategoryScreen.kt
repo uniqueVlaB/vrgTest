@@ -42,8 +42,10 @@ import com.example.vrgtest.data.models.CategoryItem
 import com.example.vrgtest.data.models.CategoryType
 import com.example.vrgtest.data.models.NewsItem
 import com.example.vrgtest.data.models.NewsSource
+import com.example.vrgtest.data.models.PaginationValues
 import com.example.vrgtest.ui.navigation.NavigationDestination
 import com.example.vrgtest.ui.screens.shared.NewsList
+import com.example.vrgtest.ui.screens.shared.PaginationBar
 import com.example.vrgtest.ui.theme.VrgTestTheme
 import kotlinx.datetime.Instant
 
@@ -54,10 +56,12 @@ object CategoryDestination : NavigationDestination {
 
 @Composable
 fun CategoryScreen(
-    uiState: NewsUiState,
+    uiState: CategoryUiState,
+    paginationValues: PaginationValues,
     modifier: Modifier = Modifier,
     onNewsClick: (NewsItem) -> Unit,
     onCategoryClick: (CategoryType) -> Unit,
+    onPageChange: (Int) -> Unit,
     bottomBar: @Composable () -> Unit = {}
 ) {
     Scaffold(
@@ -77,7 +81,13 @@ fun CategoryScreen(
             Spacer(Modifier.height(8.dp))
             NewsList(
                 newsList = uiState.newsList,
-                onItemClick = onNewsClick
+                onItemClick = onNewsClick,
+                lastElement = {
+                    PaginationBar(
+                        paginationValues = paginationValues,
+                        onPageSelected = onPageChange
+                    )
+                }
             )
         }
     }
@@ -175,10 +185,12 @@ fun CategoryScreenPreview() {
         dynamicColor = false
     ) {
         CategoryScreen(
-            uiState = NewsUiState(),
+            uiState = CategoryUiState(),
+            paginationValues = PaginationValues(),
             modifier = Modifier,
             onNewsClick = { } ,
             onCategoryClick = { },
+            onPageChange = {},
             bottomBar = { }
         )
     }

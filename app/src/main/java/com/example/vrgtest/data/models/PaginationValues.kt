@@ -1,15 +1,15 @@
 package com.example.vrgtest.data.models
 
-import androidx.room3.Entity
-import androidx.room3.PrimaryKey
+import androidx.room.Entity
+import androidx.room.PrimaryKey
 
 @Entity(tableName = "paginationValues")
 data class PaginationValues(
     @PrimaryKey
-    val screenId: String,
-    val currentPage: Int,
-    val totalItems: Int,
-    val itemsPerPage: Int
+    val screenId: String = "",
+    val currentPage: Int = 1,
+    val totalItems: Int = 0,
+    val itemsPerPage: Int = 10
 ){
     val totalPages: Int
         get() = if (itemsPerPage > 0 && totalItems > 0) {

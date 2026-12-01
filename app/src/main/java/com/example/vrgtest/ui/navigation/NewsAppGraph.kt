@@ -12,11 +12,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.vrgtest.ui.screens.CategoryDestination
 import com.example.vrgtest.ui.screens.CategoryScreen
+import com.example.vrgtest.ui.screens.CategoryScreenViewModel
 import com.example.vrgtest.ui.screens.HomeDestination
 import com.example.vrgtest.ui.screens.HomeScreen
+import com.example.vrgtest.ui.screens.MainScreenViewModel
 import com.example.vrgtest.ui.screens.NewsDetailsDestination
 import com.example.vrgtest.ui.screens.NewsDetailsScreen
-import com.example.vrgtest.ui.screens.NewsViewModel
 import com.example.vrgtest.ui.screens.shared.NewsBottomNavigationBar
 
 @Composable
@@ -27,13 +28,24 @@ fun NewsNavHost(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    val newsViewModel: NewsViewModel =
-        viewModel(factory = NewsViewModel.Factory)
-    val newsUiState by newsViewModel.uiState.collectAsStateWithLifecycle()
+    val mainViewModel: MainScreenViewModel =
+        viewModel(factory = MainScreenViewModel.Factory)
+    val mainUiState by mainViewModel.uiState.collectAsStateWithLifecycle()
+    val mainPaginationValues by mainViewModel.paginationValuesState.collectAsStateWithLifecycle()
+
+    val categoryViewModel: CategoryScreenViewModel =
+        viewModel(factory = CategoryScreenViewModel.Factory)
+    val categoryUiState by categoryViewModel.uiState.collectAsStateWithLifecycle()
+    val categoryPaginationValues by categoryViewModel.paginationValuesState.collectAsStateWithLifecycle()
 
     val onNavigateToDestination: (NavigationDestination) -> Unit = { destination ->
-        if(destination == HomeDestination){
-            newsViewModel.getNews()
+        when(destination){
+            HomeDestination -> {
+                mainViewModel.getNews(resetPage = true)
+            }
+            CategoryDestination -> {
+                categoryViewModel.getNewsByCategory(resetPage = true)
+            }
         }
 
         navController.navigate(destination.route) {
@@ -52,10 +64,14 @@ fun NewsNavHost(
     ) {
         composable(route = HomeDestination.route) {
             HomeScreen(
-                uiState = newsUiState,
-                onQueryChange = { newsViewModel.updateQuery(it) },
-                onSearch = { newsViewModel.searchNews() },
-                onResetQuery = { newsViewModel.resetQuery() },
+                uiState = mainUiState,
+                paginationValues = mainPaginationValues,
+                onPageChange = { mainViewModel.switchPage(it) },
+                onQueryChange = { mainViewModel.updateQuery(it) },
+                onSearch = {
+                    mainViewModel.searchNews(resetPage = true)
+                },
+                onResetQuery = { mainViewModel.resetQuery() },
                 bottomBar = {
                     NewsBottomNavigationBar(
                         currentRoute = currentRoute,
@@ -63,14 +79,15 @@ fun NewsNavHost(
                     )
                 },
                 onNewsClick = { newsItem ->
-                    newsViewModel.selectNewsItem(newsItem)
+                    mainViewModel.selectNewsItem(newsItem)
                     navController.navigate(NewsDetailsDestination.route)
                 }
             )
         }
         composable(route = CategoryDestination.route) {
             CategoryScreen(
-                uiState = newsUiState,
+                uiState = categoryUiState,
+                paginationValues = categoryPaginationValues,
                 bottomBar = {
                     NewsBottomNavigationBar(
                         currentRoute = currentRoute,
@@ -78,18 +95,20 @@ fun NewsNavHost(
                     )
                 },
                 onNewsClick = { newsItem ->
-                    newsViewModel.selectNewsItem(newsItem)
+                    categoryViewModel.selectNewsItem(newsItem)
                     navController.navigate(NewsDetailsDestination.route)
                 },
-                onCategoryClick = {
-                    newsViewModel.selectCategory(it)
-                    newsViewModel.getNewsByCategory()
-                }
+                onCategoryClick = { category ->
+                    categoryViewModel.selectCategory(category)
+                    categoryViewModel.getNewsByCategory(resetPage = true)
+                },
+                onPageChange = { categoryViewModel.switchPage(it) }
             )
         }
         composable(route = NewsDetailsDestination.route) {
+            val selectedNewsItem = mainUiState.selectedNewsItem ?: categoryUiState.selectedNewsItem
             NewsDetailsScreen(
-                newsItem = newsUiState.selectedNewsItem,
+                newsItem = selectedNewsItem,
                 onNavigateUp = { navController.navigateUp() }
             )
         }
