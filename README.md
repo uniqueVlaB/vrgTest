@@ -10,8 +10,6 @@ A modern Android application built with Jetpack Compose, Material 3, and Kotlin 
 | :---: | :---: | :---: |
 | ![Home Screen](screenshots/home_screen.png) | ![Category Screen](screenshots/category_screen.png) | ![Details Screen](screenshots/details_screen.png) |
 
-*(Note: Replace image files in the `screenshots/` directory with your actual app screenshots.)*
-
 ---
 
 ## ✨ Features
