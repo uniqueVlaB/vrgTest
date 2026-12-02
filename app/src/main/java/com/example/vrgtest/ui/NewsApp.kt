@@ -61,7 +61,7 @@ fun NewsTopAppBar(
 @Preview
 @Composable
 fun NewsAppPreview(){
-    VrgTestTheme() {
+    VrgTestTheme {
        NewsApp()
     }
 }

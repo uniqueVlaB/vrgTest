@@ -89,7 +89,7 @@ fun NewsCard(
         onClick = onClick,
         modifier
     ) {
-        Column() {
+        Column {
             SubcomposeAsyncImage(
                 model = ImageRequest.Builder(context = LocalContext.current)
                     .data(newsItem.urlToImage)
@@ -169,7 +169,7 @@ fun NewsCard(
 @Preview
 @Composable
 fun NewsListPreview() {
-    VrgTestTheme() {
+    VrgTestTheme {
         NewsList(
             DataSource.mockNewsList,
             onItemClick = {}
