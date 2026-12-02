@@ -52,7 +52,7 @@ class MainScreenViewModel(
             )
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
 
-    private var _lastCalledRequest: () -> Unit = ::getNews
+    private var _lastCalledRequest: (resetPage: Boolean) -> Unit = ::getNews
 
     init {
         getNews()
@@ -162,11 +162,22 @@ class MainScreenViewModel(
 
                 paginationValuesRepository.update(paginationValues.copy(currentPage = pageNumber))
             }
-            _lastCalledRequest()
+            _lastCalledRequest(false)
         }
     }
 
-    fun selectNewsItem(newsItem: NewsItem) {
+    fun changeItemsPerPage(itemsPerPage: Short){
+        viewModelScope.launch {
+            val paginationValues = paginationValuesRepository.getById(HomeDestination.route)
+
+            if (paginationValues != null) {
+                paginationValuesRepository.update(paginationValues.copy(itemsPerPage = itemsPerPage))
+            }
+            _lastCalledRequest(true)
+        }
+    }
+
+    fun selectNewsItem(newsItem: NewsItem?) {
         _uiState.update { currentState ->
             currentState.copy(selectedNewsItem = newsItem)
         }

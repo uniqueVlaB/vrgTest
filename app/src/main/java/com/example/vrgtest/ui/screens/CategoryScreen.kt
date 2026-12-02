@@ -23,7 +23,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -44,6 +43,8 @@ import com.example.vrgtest.data.models.NewsItem
 import com.example.vrgtest.data.models.NewsSource
 import com.example.vrgtest.data.models.PaginationValues
 import com.example.vrgtest.ui.navigation.NavigationDestination
+import com.example.vrgtest.ui.screens.shared.ErrorBody
+import com.example.vrgtest.ui.screens.shared.LoadingBody
 import com.example.vrgtest.ui.screens.shared.NewsList
 import com.example.vrgtest.ui.screens.shared.PaginationBar
 import com.example.vrgtest.ui.theme.VrgTestTheme
@@ -62,6 +63,7 @@ fun CategoryScreen(
     onNewsClick: (NewsItem) -> Unit,
     onCategoryClick: (CategoryType) -> Unit,
     onPageChange: (Int) -> Unit,
+    onItemsPerPageSelected: (Short) -> Unit,
     bottomBar: @Composable () -> Unit = {}
 ) {
     Scaffold(
@@ -77,18 +79,32 @@ fun CategoryScreen(
             CategorySelector(
                 currentCategoryType = uiState.selectedCategory,
                 onCategoryClick = onCategoryClick
-                )
+            )
             Spacer(Modifier.height(8.dp))
-            NewsList(
-                newsList = uiState.newsList,
-                onItemClick = onNewsClick,
-                lastElement = {
-                    PaginationBar(
-                        paginationValues = paginationValues,
-                        onPageSelected = onPageChange
+            when (val status = uiState.feedStatus) {
+                is NewsFeedStatus.Loading -> {
+                    LoadingBody(modifier = Modifier.fillMaxSize())
+                }
+                is NewsFeedStatus.Error -> {
+                    ErrorBody(
+                        reason = status.message ?: "Network error",
+                        modifier = Modifier.fillMaxSize()
                     )
                 }
-            )
+                is NewsFeedStatus.Success -> {
+                    NewsList(
+                        newsList = uiState.newsList,
+                        onItemClick = onNewsClick,
+                        lastElement = {
+                            PaginationBar(
+                                paginationValues = paginationValues,
+                                onPageSelected = onPageChange,
+                                onItemsPerPageSelected = onItemsPerPageSelected
+                            )
+                        }
+                    )
+                }
+            }
         }
     }
 }
@@ -185,12 +201,17 @@ fun CategoryScreenPreview() {
         dynamicColor = false
     ) {
         CategoryScreen(
-            uiState = CategoryUiState(),
-            paginationValues = PaginationValues(),
+            uiState = CategoryUiState(newsList = DataSource.mockNewsList.take(2)),
+            paginationValues = PaginationValues(
+                totalItems = 40,
+                currentPage = 4,
+                itemsPerPage = 7
+            ),
             modifier = Modifier,
             onNewsClick = { } ,
             onCategoryClick = { },
             onPageChange = {},
+            onItemsPerPageSelected = {},
             bottomBar = { }
         )
     }

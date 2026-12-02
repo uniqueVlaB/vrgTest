@@ -6,9 +6,9 @@ import com.example.vrgtest.BuildConfig
 import com.example.vrgtest.data.models.CategoryType
 
 interface NewsRepository {
-    suspend fun getNews(page: Int = 1, pageSize: Int = 100): GetNewsResponse
-    suspend fun searchNews(query: String, page: Int = 1, pageSize: Int = 100): GetNewsResponse
-    suspend fun getNewsByCategory(category: CategoryType, page: Int = 1, pageSize: Int = 100): GetNewsResponse
+    suspend fun getNews(page: Int = 1, pageSize: Short = 100): GetNewsResponse
+    suspend fun searchNews(query: String, page: Int = 1, pageSize: Short = 100): GetNewsResponse
+    suspend fun getNewsByCategory(category: CategoryType, page: Int = 1, pageSize: Short = 100): GetNewsResponse
 }
 
 class NetworkNewsRepository(
@@ -16,7 +16,7 @@ class NetworkNewsRepository(
 ) : NewsRepository {
     override suspend fun getNews(
         page: Int,
-        pageSize: Int
+        pageSize: Short
     ): GetNewsResponse =
         newsApiService.getNews(
             apiKey = BuildConfig.NEWS_API_KEY,
@@ -27,7 +27,7 @@ class NetworkNewsRepository(
     override suspend fun searchNews(
         query: String,
         page: Int,
-        pageSize: Int
+        pageSize: Short
     ): GetNewsResponse =
         newsApiService.searchNews(
             apiKey = BuildConfig.NEWS_API_KEY,
@@ -39,7 +39,7 @@ class NetworkNewsRepository(
     override suspend fun getNewsByCategory(
         category: CategoryType,
         page: Int,
-        pageSize: Int
+        pageSize: Short
     ): GetNewsResponse =
         newsApiService.getNewsByCategory(
             apiKey = BuildConfig.NEWS_API_KEY,

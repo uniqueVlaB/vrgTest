@@ -39,6 +39,7 @@ import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.example.vrgtest.R
+import com.example.vrgtest.data.DataSource
 import com.example.vrgtest.data.models.NewsItem
 import com.example.vrgtest.data.models.NewsSource
 import com.example.vrgtest.ui.theme.VrgTestTheme
@@ -169,21 +170,8 @@ fun NewsCard(
 @Composable
 fun NewsListPreview() {
     VrgTestTheme() {
-        val newsItem = NewsItem(
-            source = NewsSource(
-                id = "cnn",
-                name = "CNN"
-            ),
-            author = "Christopher Lamb",
-            title = "Pope Francis battled visions of the devil during a two-year spiritual crisis, diaries reveal - CNN",
-            description = "Pope Francis suffered a spiritual crisis during his papacy in which he saw visions of the devil and hell while struggling with how to exercise power, newly published diaries of the late pontiff reveal.",
-            url = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
-            urlToImage =  "https://media.cnn.com/api/v1/images/stellar/prod/230607175730-07-pope-francis-lead-2013.jpg?c=16x9&q=w_800,c_fill",
-            publishedAt = Instant.parse("2026-11-24T06:02:04Z"),
-            content = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
-        )
         NewsList(
-            listOf(newsItem, newsItem, newsItem, newsItem,),
+            DataSource.mockNewsList,
             onItemClick = {}
         )
     }

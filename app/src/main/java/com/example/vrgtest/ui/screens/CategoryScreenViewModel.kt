@@ -119,7 +119,7 @@ class CategoryScreenViewModel(
         }
     }
 
-    fun selectNewsItem(newsItem: NewsItem) {
+    fun selectNewsItem(newsItem: NewsItem?) {
         _uiState.update { currentState ->
             currentState.copy(selectedNewsItem = newsItem)
         }
@@ -128,6 +128,17 @@ class CategoryScreenViewModel(
     fun selectCategory(category: CategoryType) {
         _uiState.update { currentState ->
             currentState.copy(selectedCategory = category)
+        }
+    }
+
+    fun changeItemsPerPage(itemsPerPage: Short){
+        viewModelScope.launch {
+            val paginationValues = paginationValuesRepository.getById(CategoryDestination.route)
+
+            if (paginationValues != null) {
+                paginationValuesRepository.update(paginationValues.copy(itemsPerPage = itemsPerPage))
+            }
+            getNewsByCategory(true)
         }
     }
 

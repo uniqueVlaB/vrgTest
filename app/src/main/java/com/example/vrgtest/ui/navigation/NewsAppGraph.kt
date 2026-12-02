@@ -80,8 +80,11 @@ fun NewsNavHost(
                 },
                 onNewsClick = { newsItem ->
                     mainViewModel.selectNewsItem(newsItem)
+                    categoryViewModel.selectNewsItem(null)
+
                     navController.navigate(NewsDetailsDestination.route)
-                }
+                },
+                onItemsPerPageSelected = {mainViewModel.changeItemsPerPage(it)}
             )
         }
         composable(route = CategoryDestination.route) {
@@ -96,13 +99,18 @@ fun NewsNavHost(
                 },
                 onNewsClick = { newsItem ->
                     categoryViewModel.selectNewsItem(newsItem)
+                    mainViewModel.selectNewsItem(null)
+
                     navController.navigate(NewsDetailsDestination.route)
                 },
                 onCategoryClick = { category ->
                     categoryViewModel.selectCategory(category)
                     categoryViewModel.getNewsByCategory(resetPage = true)
                 },
-                onPageChange = { categoryViewModel.switchPage(it) }
+                onPageChange = { categoryViewModel.switchPage(it) },
+                onItemsPerPageSelected = {
+                    categoryViewModel.changeItemsPerPage(it)
+                }
             )
         }
         composable(route = NewsDetailsDestination.route) {

@@ -9,7 +9,7 @@ data class PaginationValues(
     val screenId: String = "",
     val currentPage: Int = 1,
     val totalItems: Int = 0,
-    val itemsPerPage: Int = 10
+    val itemsPerPage: Short = 10
 ){
     val totalPages: Int
         get() = if (itemsPerPage > 0 && totalItems > 0) {

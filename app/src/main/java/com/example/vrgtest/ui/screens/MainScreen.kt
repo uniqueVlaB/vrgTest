@@ -23,7 +23,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,9 +32,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.vrgtest.ui.NewsTopAppBar
 import com.example.vrgtest.R
+import com.example.vrgtest.data.DataSource
 import com.example.vrgtest.data.models.NewsItem
 import com.example.vrgtest.data.models.PaginationValues
 import com.example.vrgtest.ui.navigation.NavigationDestination
+import androidx.compose.foundation.layout.fillMaxSize
+import com.example.vrgtest.ui.screens.shared.ErrorBody
+import com.example.vrgtest.ui.screens.shared.LoadingBody
 import com.example.vrgtest.ui.screens.shared.NewsList
 import com.example.vrgtest.ui.screens.shared.PaginationBar
 import com.example.vrgtest.ui.theme.VrgTestTheme
@@ -54,6 +57,7 @@ fun HomeScreen(
     onSearch: () -> Unit,
     onResetQuery: () -> Unit,
     onPageChange: (Int) -> Unit,
+    onItemsPerPageSelected: (Short) -> Unit,
     modifier: Modifier = Modifier,
     bottomBar: @Composable () -> Unit = {}
 ) {
@@ -75,16 +79,30 @@ fun HomeScreen(
                 onSearch = onSearch,
                 onResetQuery = onResetQuery
             )
-            NewsList(
-                newsList = uiState.newsList,
-                onItemClick = onNewsClick,
-                lastElement = {
-                    PaginationBar(
-                        paginationValues = paginationValues,
-                        onPageSelected = onPageChange
+            when (val status = uiState.feedStatus) {
+                is NewsFeedStatus.Loading -> {
+                    LoadingBody(modifier = Modifier.fillMaxSize())
+                }
+                is NewsFeedStatus.Error -> {
+                    ErrorBody(
+                        reason = status.message ?: "Network error",
+                        modifier = Modifier.fillMaxSize()
                     )
                 }
-            )
+                is NewsFeedStatus.Success -> {
+                    NewsList(
+                        newsList = uiState.newsList,
+                        onItemClick = onNewsClick,
+                        lastElement = {
+                            PaginationBar(
+                                paginationValues = paginationValues,
+                                onPageSelected = onPageChange,
+                                onItemsPerPageSelected = onItemsPerPageSelected
+                            )
+                        }
+                    )
+                }
+            }
         }
     }
 }
@@ -156,15 +174,22 @@ fun SearchBar(
 @Preview(showSystemUi = true, showBackground = true, device = "id:pixel_9_pro")
 @Composable
 fun HomeScreenPreview(){
-    VrgTestTheme() {
+    VrgTestTheme(dynamicColor = false) {
        HomeScreen(
-           MainUiState(),
+           MainUiState(
+               newsList = DataSource.mockNewsList.take(2)
+           ),
            onNewsClick = {},
            onSearch = {},
            onResetQuery = {},
            onQueryChange = {},
-           paginationValues = PaginationValues(totalItems = 40, itemsPerPage = 5, currentPage = 4),
-           onPageChange = {}
+           paginationValues = PaginationValues(
+               totalItems = 40,
+               itemsPerPage = 5,
+               currentPage = 4
+           ),
+           onPageChange = {},
+           onItemsPerPageSelected = {}
        )
     }
 }

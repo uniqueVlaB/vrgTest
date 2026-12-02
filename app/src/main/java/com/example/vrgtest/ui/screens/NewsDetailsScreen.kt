@@ -40,6 +40,7 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.example.vrgtest.ui.NewsTopAppBar
 import com.example.vrgtest.R
+import com.example.vrgtest.data.DataSource
 import com.example.vrgtest.data.models.NewsItem
 import com.example.vrgtest.data.models.NewsSource
 import com.example.vrgtest.ui.navigation.NavigationDestination
@@ -228,6 +229,7 @@ fun NewsContent(
 @Composable
 fun ErrorBody(reason: String, modifier: Modifier = Modifier) {
     Column(
+        modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -242,21 +244,8 @@ fun ErrorBody(reason: String, modifier: Modifier = Modifier) {
 @Preview
 @Composable
 fun NewsDetailsScreenPreview() {
-    VrgTestTheme {
-        val newsItem = NewsItem(
-            source = NewsSource(
-                id = "cnn",
-                name = "CNN"
-            ),
-            author = "Christopher Lamb",
-            title = "Pope Francis battled visions of the devil during a two-year spiritual crisis, diaries reveal - CNN",
-            description = "Pope Francis suffered a spiritual crisis during his papacy in which he saw visions of the devil and hell while struggling with how to exercise power, newly published diaries of the late pontiff reveal.",
-            url = "https://www.aljazeera.com/news/2026/11/28/israeli-strike-on-doctors-without-borders-clinic-in-gaza-kills-two-staff",
-            urlToImage = "https://www.aljazeera.com/wp-content/uploads/2026/11/ap_6b04fd12611e1-1795489042.jpg?resize=1920%2C1440",
-            publishedAt = Instant.parse("2026-11-24T06:02:04Z"),
-            content = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ex commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
-        )
-        NewsDetailsScreen(newsItem)
+    VrgTestTheme(dynamicColor = false) {
+        NewsDetailsScreen(DataSource.mockNewsItem)
     }
 }
 
