@@ -1,8 +1,20 @@
 package com.example.vrgtest.ui.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -18,7 +30,6 @@ import com.example.vrgtest.ui.screens.HomeScreen
 import com.example.vrgtest.ui.screens.MainScreenViewModel
 import com.example.vrgtest.ui.screens.NewsDetailsDestination
 import com.example.vrgtest.ui.screens.NewsDetailsScreen
-import com.example.vrgtest.ui.screens.shared.NewsBottomNavigationBar
 
 @Composable
 fun NewsNavHost(
@@ -39,7 +50,7 @@ fun NewsNavHost(
     val categoryPaginationValues by categoryViewModel.paginationValuesState.collectAsStateWithLifecycle()
 
     val onNavigateToDestination: (NavigationDestination) -> Unit = { destination ->
-        when(destination){
+        when (destination) {
             HomeDestination -> {
                 mainViewModel.getNews(resetPage = true)
             }
@@ -57,68 +68,156 @@ fun NewsNavHost(
         }
     }
 
-    NavHost(
-        navController = navController,
-        startDestination = HomeDestination.route,
-        modifier = modifier
-    ) {
-        composable(route = HomeDestination.route) {
-            HomeScreen(
-                uiState = mainUiState,
-                paginationValues = mainPaginationValues,
-                onPageChange = { mainViewModel.switchPage(it) },
-                onQueryChange = { mainViewModel.updateQuery(it) },
-                onSearch = {
-                    mainViewModel.searchNews(resetPage = true)
-                },
-                onResetQuery = { mainViewModel.resetQuery() },
-                bottomBar = {
-                    NewsBottomNavigationBar(
-                        currentRoute = currentRoute,
-                        onNavigateToDestination = onNavigateToDestination
-                    )
-                },
-                onNewsClick = { newsItem ->
-                    mainViewModel.selectNewsItem(newsItem)
-                    categoryViewModel.selectNewsItem(null)
+    BoxWithConstraints(modifier = modifier) {
+        val isLargeScreen = maxWidth >= 840.dp
+        val selectedNewsItem = mainUiState.selectedNewsItem ?: categoryUiState.selectedNewsItem
+        val showTwoPane = isLargeScreen && selectedNewsItem != null
 
-                    navController.navigate(NewsDetailsDestination.route)
-                },
-                onItemsPerPageSelected = {mainViewModel.changeItemsPerPage(it)}
-            )
+        val listColumns = when {
+            showTwoPane -> 1
+            isLargeScreen -> 2
+            else -> null
         }
-        composable(route = CategoryDestination.route) {
-            CategoryScreen(
-                uiState = categoryUiState,
-                paginationValues = categoryPaginationValues,
-                bottomBar = {
-                    NewsBottomNavigationBar(
-                        currentRoute = currentRoute,
-                        onNavigateToDestination = onNavigateToDestination
-                    )
-                },
-                onNewsClick = { newsItem ->
-                    categoryViewModel.selectNewsItem(newsItem)
-                    mainViewModel.selectNewsItem(null)
 
-                    navController.navigate(NewsDetailsDestination.route)
-                },
-                onCategoryClick = { category ->
-                    categoryViewModel.selectCategory(category)
-                    categoryViewModel.getNewsByCategory(resetPage = true)
-                },
-                onPageChange = { categoryViewModel.switchPage(it) },
-                onItemsPerPageSelected = {
-                    categoryViewModel.changeItemsPerPage(it)
+        val isTopLevelDestination = currentRoute == HomeDestination.route || currentRoute == CategoryDestination.route
+
+        NavigationSuiteScaffold(
+            navigationSuiteItems = {
+                if (isTopLevelDestination || isLargeScreen) {
+                    item(
+                        icon = { Icon(Icons.Filled.Home, contentDescription = "Home") },
+                        label = { Text("Home") },
+                        selected = currentRoute == HomeDestination.route,
+                        onClick = {
+                            mainViewModel.selectNewsItem(null)
+                            categoryViewModel.selectNewsItem(null)
+                            onNavigateToDestination(HomeDestination)
+                        }
+                    )
+                    item(
+                        icon = { Icon(Icons.Filled.Category, contentDescription = "Category") },
+                        label = { Text("Category") },
+                        selected = currentRoute == CategoryDestination.route,
+                        onClick = {
+                            mainViewModel.selectNewsItem(null)
+                            categoryViewModel.selectNewsItem(null)
+                            onNavigateToDestination(CategoryDestination)
+                        }
+                    )
                 }
-            )
-        }
-        composable(route = NewsDetailsDestination.route) {
-            val selectedNewsItem = mainUiState.selectedNewsItem ?: categoryUiState.selectedNewsItem
-            NewsDetailsScreen(
-                newsItem = selectedNewsItem,
-                onNavigateUp = { navController.navigateUp() }
-            )
+            }
+        ) {
+            if (showTwoPane) {
+                Row(Modifier.fillMaxSize()) {
+                    Box(Modifier.weight(0.45f)) {
+                        NavHost(
+                            navController = navController,
+                            startDestination = HomeDestination.route
+                        ) {
+                            composable(route = HomeDestination.route) {
+                                HomeScreen(
+                                    uiState = mainUiState,
+                                    paginationValues = mainPaginationValues,
+                                    columnsCount = listColumns,
+                                    onPageChange = { mainViewModel.switchPage(it) },
+                                    onQueryChange = { mainViewModel.updateQuery(it) },
+                                    onSearch = {
+                                        mainViewModel.searchNews(resetPage = true)
+                                    },
+                                    onResetQuery = { mainViewModel.resetQuery() },
+                                    onNewsClick = { newsItem ->
+                                        mainViewModel.selectNewsItem(newsItem)
+                                        categoryViewModel.selectNewsItem(null)
+                                    },
+                                    onItemsPerPageSelected = { mainViewModel.changeItemsPerPage(it) }
+                                )
+                            }
+                            composable(route = CategoryDestination.route) {
+                                CategoryScreen(
+                                    uiState = categoryUiState,
+                                    paginationValues = categoryPaginationValues,
+                                    columnsCount = listColumns,
+                                    onNewsClick = { newsItem ->
+                                        categoryViewModel.selectNewsItem(newsItem)
+                                        mainViewModel.selectNewsItem(null)
+                                    },
+                                    onCategoryClick = { category ->
+                                        categoryViewModel.selectCategory(category)
+                                        categoryViewModel.getNewsByCategory(resetPage = true)
+                                    },
+                                    onPageChange = { categoryViewModel.switchPage(it) },
+                                    onItemsPerPageSelected = { categoryViewModel.changeItemsPerPage(it) }
+                                )
+                            }
+                        }
+                    }
+
+                    VerticalDivider()
+
+                    Box(Modifier.weight(0.55f)) {
+                        NewsDetailsScreen(
+                            newsItem = selectedNewsItem,
+                            onNavigateUp = {
+                                mainViewModel.selectNewsItem(null)
+                                categoryViewModel.selectNewsItem(null)
+                            }
+                        )
+                    }
+                }
+            } else {
+                NavHost(
+                    navController = navController,
+                    startDestination = HomeDestination.route
+                ) {
+                    composable(route = HomeDestination.route) {
+                        HomeScreen(
+                            uiState = mainUiState,
+                            paginationValues = mainPaginationValues,
+                            columnsCount = listColumns,
+                            onPageChange = { mainViewModel.switchPage(it) },
+                            onQueryChange = { mainViewModel.updateQuery(it) },
+                            onSearch = {
+                                mainViewModel.searchNews(resetPage = true)
+                            },
+                            onResetQuery = { mainViewModel.resetQuery() },
+                            onNewsClick = { newsItem ->
+                                mainViewModel.selectNewsItem(newsItem)
+                                categoryViewModel.selectNewsItem(null)
+                                if (!isLargeScreen) {
+                                    navController.navigate(NewsDetailsDestination.route)
+                                }
+                            },
+                            onItemsPerPageSelected = { mainViewModel.changeItemsPerPage(it) }
+                        )
+                    }
+                    composable(route = CategoryDestination.route) {
+                        CategoryScreen(
+                            uiState = categoryUiState,
+                            paginationValues = categoryPaginationValues,
+                            columnsCount = listColumns,
+                            onNewsClick = { newsItem ->
+                                categoryViewModel.selectNewsItem(newsItem)
+                                mainViewModel.selectNewsItem(null)
+                                if (!isLargeScreen) {
+                                    navController.navigate(NewsDetailsDestination.route)
+                                }
+                            },
+                            onCategoryClick = { category ->
+                                categoryViewModel.selectCategory(category)
+                                categoryViewModel.getNewsByCategory(resetPage = true)
+                            },
+                            onPageChange = { categoryViewModel.switchPage(it) },
+                            onItemsPerPageSelected = { categoryViewModel.changeItemsPerPage(it) }
+                        )
+                    }
+                    composable(route = NewsDetailsDestination.route) {
+                        NewsDetailsScreen(
+                            newsItem = selectedNewsItem,
+                            onNavigateUp = { navController.navigateUp() }
+                        )
+                    }
+                }
+            }
         }
     }
 }

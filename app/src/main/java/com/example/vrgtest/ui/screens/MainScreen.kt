@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.vrgtest.ui.NewsTopAppBar
 import com.example.vrgtest.R
@@ -36,8 +36,8 @@ import com.example.vrgtest.data.DataSource
 import com.example.vrgtest.data.models.NewsItem
 import com.example.vrgtest.data.models.PaginationValues
 import com.example.vrgtest.ui.navigation.NavigationDestination
-import androidx.compose.foundation.layout.fillMaxSize
 import com.example.vrgtest.ui.screens.shared.ErrorBody
+import com.example.vrgtest.ui.screens.shared.FormFactorPreviews
 import com.example.vrgtest.ui.screens.shared.LoadingBody
 import com.example.vrgtest.ui.screens.shared.NewsList
 import com.example.vrgtest.ui.screens.shared.PaginationBar
@@ -59,6 +59,7 @@ fun HomeScreen(
     onPageChange: (Int) -> Unit,
     onItemsPerPageSelected: (Short) -> Unit,
     modifier: Modifier = Modifier,
+    columnsCount: Int? = null,
     bottomBar: @Composable () -> Unit = {}
 ) {
     Scaffold(
@@ -93,6 +94,7 @@ fun HomeScreen(
                     NewsList(
                         newsList = uiState.newsList,
                         onItemClick = onNewsClick,
+                        columnsCount = columnsCount,
                         lastElement = {
                             PaginationBar(
                                 paginationValues = paginationValues,
@@ -171,7 +173,7 @@ fun SearchBar(
     }
 }
 
-@Preview(showSystemUi = true, showBackground = true, device = "id:pixel_9_pro")
+@FormFactorPreviews
 @Composable
 fun HomeScreenPreview(){
     VrgTestTheme(dynamicColor = false) {

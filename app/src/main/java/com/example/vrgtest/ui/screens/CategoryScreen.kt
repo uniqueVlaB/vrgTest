@@ -23,16 +23,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.vrgtest.ui.NewsTopAppBar
 import com.example.vrgtest.R
@@ -40,15 +36,14 @@ import com.example.vrgtest.data.DataSource
 import com.example.vrgtest.data.models.CategoryItem
 import com.example.vrgtest.data.models.CategoryType
 import com.example.vrgtest.data.models.NewsItem
-import com.example.vrgtest.data.models.NewsSource
 import com.example.vrgtest.data.models.PaginationValues
 import com.example.vrgtest.ui.navigation.NavigationDestination
 import com.example.vrgtest.ui.screens.shared.ErrorBody
+import com.example.vrgtest.ui.screens.shared.FormFactorPreviews
 import com.example.vrgtest.ui.screens.shared.LoadingBody
 import com.example.vrgtest.ui.screens.shared.NewsList
 import com.example.vrgtest.ui.screens.shared.PaginationBar
 import com.example.vrgtest.ui.theme.VrgTestTheme
-import kotlinx.datetime.Instant
 
 object CategoryDestination : NavigationDestination {
     override val route = "category"
@@ -64,6 +59,7 @@ fun CategoryScreen(
     onCategoryClick: (CategoryType) -> Unit,
     onPageChange: (Int) -> Unit,
     onItemsPerPageSelected: (Short) -> Unit,
+    columnsCount: Int? = null,
     bottomBar: @Composable () -> Unit = {}
 ) {
     Scaffold(
@@ -95,6 +91,7 @@ fun CategoryScreen(
                     NewsList(
                         newsList = uiState.newsList,
                         onItemClick = onNewsClick,
+                        columnsCount = columnsCount,
                         lastElement = {
                             PaginationBar(
                                 paginationValues = paginationValues,
@@ -140,7 +137,7 @@ fun CategorySelectItem(
 ) {
     Card(
         modifier = modifier,
-        onClick = {onClick(categoryItem.type)}
+        onClick = { onClick(categoryItem.type) }
     ) {
         Box(
             Modifier
@@ -193,7 +190,7 @@ fun CategorySelectItem(
     }
 }
 
-@Preview
+@FormFactorPreviews
 @Composable
 fun CategoryScreenPreview() {
     VrgTestTheme(
@@ -208,7 +205,7 @@ fun CategoryScreenPreview() {
                 itemsPerPage = 7
             ),
             modifier = Modifier,
-            onNewsClick = { } ,
+            onNewsClick = { },
             onCategoryClick = { },
             onPageChange = {},
             onItemsPerPageSelected = {},

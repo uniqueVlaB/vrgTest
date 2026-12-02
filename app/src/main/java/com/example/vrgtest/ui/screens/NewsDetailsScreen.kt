@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.CircularProgressIndicator
@@ -42,10 +45,9 @@ import com.example.vrgtest.ui.NewsTopAppBar
 import com.example.vrgtest.R
 import com.example.vrgtest.data.DataSource
 import com.example.vrgtest.data.models.NewsItem
-import com.example.vrgtest.data.models.NewsSource
 import com.example.vrgtest.ui.navigation.NavigationDestination
+import com.example.vrgtest.ui.screens.shared.FormFactorPreviews
 import com.example.vrgtest.ui.theme.VrgTestTheme
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
 
 object NewsDetailsDestination : NavigationDestination {
@@ -77,16 +79,36 @@ fun NewsDetailsScreen(
             )
         }
     ) { innerPadding ->
-        Column(Modifier.padding(innerPadding)) {
-            if(newsItem != null) NewsBody(newsItem)
-            else ErrorBody("News item param is null")
+        Box(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize(),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .widthIn(max = 840.dp)
+            ) {
+                if (newsItem != null) {
+                    NewsBody(newsItem)
+                } else {
+                    ErrorBody("News item param is null")
+                }
+            }
         }
     }
 }
 
 @Composable
 fun NewsBody(newsItem: NewsItem, modifier: Modifier = Modifier) {
-    Column(modifier) {
+    val scrollState = rememberScrollState()
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(scrollState)
+            .padding(8.dp)
+    ) {
         NewsTitle(title = newsItem.title)
         NewsHeaderInfo(
             sourceName = newsItem.source?.name,
@@ -187,10 +209,10 @@ fun NewsImage(
             .crossfade(true)
             .build(),
         contentDescription = null,
-        contentScale = ContentScale.FillWidth,
+        contentScale = ContentScale.Crop,
         modifier = modifier
             .fillMaxWidth()
-            .height(196.dp)
+            .height(280.dp)
             .padding(vertical = 8.dp),
         loading = {
             Box(
@@ -229,7 +251,7 @@ fun NewsContent(
 @Composable
 fun ErrorBody(reason: String, modifier: Modifier = Modifier) {
     Column(
-        modifier,
+        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -241,7 +263,7 @@ fun ErrorBody(reason: String, modifier: Modifier = Modifier) {
     }
 }
 
-@Preview
+@FormFactorPreviews
 @Composable
 fun NewsDetailsScreenPreview() {
     VrgTestTheme(dynamicColor = false) {
